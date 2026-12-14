@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+backend/.venv/
+.venv/
+venv/
+ENV/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# Databases & Local State
+*.db
+*.db-shm
+*.db-wal
+*.sqlite3
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+!*.example
+
+# Frontend / Node
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+*.tsbuildinfo
+
+# Generated Reports & Logs
+*.log
+artifacts/
+reports_out/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

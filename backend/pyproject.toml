@@ -1,0 +1,43 @@
+[project]
+name = "sentinelapi-backend"
+version = "1.0.0"
+description = "SentinelAPI — Production-Grade API Security Engineering & Testing Platform"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+addopts = "-ra -q"
+testpaths = ["app/tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+exclude = ["migrations/versions", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+ignore = [
+    "B008",  # FastAPI Depends() in argument defaults is standard idiom
+    "E501",  # Descriptive security guidance strings exceed 120 chars
+    "S101",  # assert used in pytest suite
+]
+
+[tool.ruff.lint.per-file-ignores]
+"app/tests/**/*.py" = ["S101", "S105", "S106", "S107"]
+"app/services/seed_service.py" = ["S105", "S106"]
+"app/models/enums.py" = ["S105"]
+"app/services/auth_service.py" = ["S106"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = false
+warn_unused_configs = true
+ignore_missing_imports = true
+check_untyped_defs = true
+exclude = ["migrations/", ".venv/"]
+
+[tool.bandit]
+exclude_dirs = ["app/tests", ".venv", "migrations"]
+skips = ["B104"]
