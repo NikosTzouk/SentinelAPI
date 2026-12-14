@@ -123,10 +123,10 @@ def test_sqli_resistance_security_headers_and_oversized_payload(client: TestClie
 
 
 def test_redis_backed_rate_limiting_429_and_retry_after(client: TestClient) -> None:
-    # Default auth endpoint limit is 10 requests/min per IP
+    # Default auth endpoint limit is 10 requests/min per IP; 22 requests guarantees >10 in one bucket even across a minute boundary
     statuses: list[int] = []
     last_429 = None
-    for _ in range(12):
+    for _ in range(22):
         resp = client.post(
             "/api/v1/auth/login",
             json={"identifier": "nonexistent_probe_user", "password": "BadPassword123!"},
