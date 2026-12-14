@@ -137,7 +137,7 @@ jobs:
         run: docker build -f infra/docker/backend.Dockerfile -t sentinelapi-backend:ci ./backend
 
       - name: Scan Backend Container Image with Trivy
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: "sentinelapi-backend:ci"
           format: "table"
@@ -150,7 +150,7 @@ jobs:
         run: docker build -f infra/docker/frontend.Dockerfile -t sentinelapi-frontend:ci .
 
       - name: Scan Frontend Container Image with Trivy
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: "sentinelapi-frontend:ci"
           format: "table"
