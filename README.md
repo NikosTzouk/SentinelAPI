@@ -44,7 +44,7 @@ Rather than displaying static or simulated findings, SentinelAPI executes **19 r
 | **Backend API** | Python 3.12 (compatible with 3.10+), FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic, HTTPX |
 | **Security & Crypto** | Argon2id (`argon2-cffi`), PyJWT, Cryptography (`Fernet`), PyOTP, ReportLab |
 | **Data & State** | PostgreSQL 16 (`psycopg` v3), Redis 7 (`redis-py` + embedded `FakeRedis` dev fallback) |
-| **Frontend Console** | React 18, TypeScript 5, Vite 6, Tailwind CSS, shadcn-pattern UI primitives, Recharts, Lucide Icons |
+| **Frontend Console** | React 18, TypeScript 5, Vite 6, Tailwind CSS, Anime.js, Recharts, Lucide Icons |
 | **DevSecOps & QA** | Pytest, Vitest, Testing Library, Ruff, Mypy, Bandit, pip-audit, ESLint, Prettier, Docker Compose, Trivy, GitHub Actions |
 
 ---
