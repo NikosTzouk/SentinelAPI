@@ -16,8 +16,9 @@ function ProtectedRoutes() {
   const { user, loading } = useAuth();
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#07090e] text-xs text-slate-400">
-        Verifying session integrity...
+      <div className="sentinel-atmosphere flex min-h-screen flex-col items-center justify-center gap-3 text-xs text-[#929AAA]">
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#6C8CFF]/25 border-t-[#6C8CFF]" />
+        <span className="tracking-tight">Verifying session integrity...</span>
       </div>
     );
   }

@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { Navigate } from "react-router-dom";
-import { KeyRound, Lock, Shield, UserPlus } from "lucide-react";
+import { KeyRound, Lock, UserPlus } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
+import { useStaggerEntrance } from "../hooks/useMotion";
 import { apiRequest } from "../services/api";
-import { Button, Card, Input } from "../components/ui/primitives";
+import { AlertBanner, Button, Card, Input } from "../components/ui/primitives";
 
 const DEMO_ACCOUNTS = [
   { role: "Administrator", username: "admin", password: "Admin#Sentinel2026!" },
@@ -34,6 +35,13 @@ export function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+
+  const containerRef = useRef<HTMLDivElement>(null);
+  useStaggerEntrance(containerRef, "[data-login-reveal]", true, {
+    duration: 420,
+    staggerMs: 60,
+    translateY: 12,
+  });
 
   if (user) {
     return <Navigate to="/" replace />;
@@ -146,93 +154,89 @@ export function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#07090e] px-4 py-10">
-      <div className="w-full max-w-md space-y-5">
-        <div className="flex flex-col items-center text-center">
-          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg border border-sky-500/30 bg-sky-500/10 text-sky-400">
-            <Shield className="h-5 w-5" />
+    <div className="sentinel-atmosphere flex min-h-screen flex-col items-center justify-center px-4 py-12">
+      <div ref={containerRef} className="relative z-10 w-full max-w-[420px] space-y-5">
+        {/* Brand Header */}
+        <div data-login-reveal className="flex flex-col items-center text-center">
+          <div className="mb-3.5 flex h-11 w-11 items-center justify-center rounded-xl border border-[#6C8CFF]/30 bg-[#6C8CFF]/[0.11] text-[#8CA6FF] shadow-[0_0_28px_-6px_rgba(108,140,255,0.5)]">
+            <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden="true">
+              <path
+                d="M12 2.75L4.5 5.85V11.6C4.5 16.45 7.68 20.68 12 22C16.32 20.68 19.5 16.45 19.5 11.6V5.85L12 2.75Z"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M9.2 12.1L11.15 14.05L15.1 9.9"
+                stroke="currentColor"
+                strokeWidth="1.65"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </div>
-          <h1 className="text-xl font-semibold tracking-tight text-white">SentinelAPI</h1>
-          <p className="mt-1 text-xs text-slate-400">
-            API Security Engineering, Control Verification &amp; Monitoring Platform
+          <h1 className="text-[22px] font-semibold tracking-[-0.025em] text-[#F1F3F7]">
+            SentinelAPI
+          </h1>
+          <p className="mt-1 text-xs text-[#929AAA]">
+            API Security Engineering, Control Verification &amp; Monitoring
           </p>
         </div>
 
-        <Card className="p-6">
+        {/* Auth Glass Card */}
+        <Card data-login-reveal className="p-6">
           {!mfaChallenge && (
-            <div className="mb-5 grid grid-cols-3 gap-1 rounded-md border border-slate-800 bg-[#090c12] p-1 text-xs">
-              <button
-                type="button"
-                onClick={() => {
-                  setMode("login");
-                  setError(null);
-                }}
-                className={`rounded py-1.5 font-medium transition-colors ${
-                  mode === "login"
-                    ? "bg-slate-800 text-white"
-                    : "text-slate-400 hover:text-slate-200"
-                }`}
-              >
-                Sign In
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode("register");
-                  setError(null);
-                }}
-                className={`rounded py-1.5 font-medium transition-colors ${
-                  mode === "register"
-                    ? "bg-slate-800 text-white"
-                    : "text-slate-400 hover:text-slate-200"
-                }`}
-              >
-                Register
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode("reset");
-                  setError(null);
-                }}
-                className={`rounded py-1.5 font-medium transition-colors ${
-                  mode === "reset"
-                    ? "bg-slate-800 text-white"
-                    : "text-slate-400 hover:text-slate-200"
-                }`}
-              >
-                Reset Password
-              </button>
+            <div className="mb-5 grid grid-cols-3 gap-1 rounded-lg border border-white/[0.065] bg-[#090B10]/70 p-1 text-xs">
+              {(
+                [
+                  { id: "login", label: "Sign In" },
+                  { id: "register", label: "Register" },
+                  { id: "reset", label: "Reset Password" },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    setMode(tab.id);
+                    setError(null);
+                  }}
+                  className={`rounded-md py-1.5 text-[11px] font-medium transition-all ${
+                    mode === tab.id
+                      ? "bg-white/[0.08] text-[#F1F3F7] shadow-[0_1px_0_rgba(255,255,255,0.06)_inset]"
+                      : "text-[#929AAA] hover:text-[#F1F3F7]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </div>
           )}
 
           {error && (
-            <div
-              role="alert"
-              className="mb-4 rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"
-            >
+            <AlertBanner variant="error" className="mb-4" onDismiss={() => setError(null)}>
               {error}
-            </div>
+            </AlertBanner>
           )}
           {notice && (
-            <div className="mb-4 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300">
+            <AlertBanner variant="success" className="mb-4" onDismiss={() => setNotice(null)}>
               {notice}
-            </div>
+            </AlertBanner>
           )}
 
           {mfaChallenge ? (
             <form onSubmit={(e) => void handleMfaSubmit(e)} className="space-y-4">
               <div className="space-y-1">
-                <div className="flex items-center gap-2 text-sm font-medium text-white">
-                  <KeyRound className="h-4 w-4 text-sky-400" />
+                <div className="flex items-center gap-2 text-sm font-semibold text-[#F1F3F7]">
+                  <KeyRound className="h-4 w-4 text-[#8CA6FF]" />
                   TOTP Multi-Factor Verification
                 </div>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs leading-relaxed text-[#929AAA]">
                   Enter the 6-digit verification code from your authenticator app.
                 </p>
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-300" htmlFor="totp-input">
+                <label className="mb-1.5 block text-xs text-[#929AAA]" htmlFor="totp-input">
                   6-Digit Authenticator Code
                 </label>
                 <Input
@@ -241,10 +245,11 @@ export function LoginPage() {
                   onChange={(e) => setTotpCode(e.target.value)}
                   placeholder="123456"
                   maxLength={6}
+                  className="font-mono tracking-[0.2em]"
                   required
                 />
               </div>
-              <div className="flex gap-2">
+              <div className="flex gap-2 pt-1">
                 <Button
                   type="button"
                   variant="secondary"
@@ -264,7 +269,7 @@ export function LoginPage() {
           ) : mode === "login" ? (
             <form onSubmit={(e) => void handleLogin(e)} className="space-y-4">
               <div>
-                <label className="mb-1 block text-xs text-slate-300" htmlFor="login-identifier">
+                <label className="mb-1.5 block text-xs text-[#929AAA]" htmlFor="login-identifier">
                   Username or Email
                 </label>
                 <Input
@@ -277,7 +282,7 @@ export function LoginPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-300" htmlFor="login-password">
+                <label className="mb-1.5 block text-xs text-[#929AAA]" htmlFor="login-password">
                   Password
                 </label>
                 <Input
@@ -297,7 +302,7 @@ export function LoginPage() {
           ) : mode === "register" ? (
             <form onSubmit={(e) => void handleRegister(e)} className="space-y-3.5">
               <div>
-                <label className="mb-1 block text-xs text-slate-300" htmlFor="reg-fullname">
+                <label className="mb-1.5 block text-xs text-[#929AAA]" htmlFor="reg-fullname">
                   Full Name
                 </label>
                 <Input
@@ -309,7 +314,7 @@ export function LoginPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-300" htmlFor="reg-username">
+                <label className="mb-1.5 block text-xs text-[#929AAA]" htmlFor="reg-username">
                   Username
                 </label>
                 <Input
@@ -321,7 +326,7 @@ export function LoginPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-300" htmlFor="reg-email">
+                <label className="mb-1.5 block text-xs text-[#929AAA]" htmlFor="reg-email">
                   Email Address
                 </label>
                 <Input
@@ -334,7 +339,7 @@ export function LoginPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-300" htmlFor="reg-password">
+                <label className="mb-1.5 block text-xs text-[#929AAA]" htmlFor="reg-password">
                   Strong Password (12+ chars, upper/lower/digit/symbol)
                 </label>
                 <Input
@@ -354,7 +359,7 @@ export function LoginPage() {
           ) : (
             <form onSubmit={(e) => void handleConfirmReset(e)} className="space-y-3.5">
               <div>
-                <label className="mb-1 block text-xs text-slate-300" htmlFor="reset-email">
+                <label className="mb-1.5 block text-xs text-[#929AAA]" htmlFor="reset-email">
                   Account Email
                 </label>
                 <div className="flex gap-2">
@@ -376,7 +381,7 @@ export function LoginPage() {
                 </div>
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-300" htmlFor="reset-token">
+                <label className="mb-1.5 block text-xs text-[#929AAA]" htmlFor="reset-token">
                   Reset Token
                 </label>
                 <Input
@@ -388,7 +393,7 @@ export function LoginPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-300" htmlFor="reset-new-pw">
+                <label className="mb-1.5 block text-xs text-[#929AAA]" htmlFor="reset-new-pw">
                   New Password
                 </label>
                 <Input
@@ -408,28 +413,35 @@ export function LoginPage() {
         </Card>
 
         {!mfaChallenge && mode === "login" && (
-          <Card className="p-4">
-            <div className="mb-2 flex items-center justify-between">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <Card data-login-reveal className="p-4">
+            <div className="mb-2.5 flex items-center justify-between">
+              <span className="text-[10px] font-medium uppercase tracking-[0.08em] text-[#929AAA]">
                 Local Demo RBAC Identities
               </span>
-              <span className="font-mono text-[10px] text-slate-500">Click to populate</span>
+              <span className="font-mono text-[10px] text-[#626D7E]">Click to fill</span>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              {DEMO_ACCOUNTS.map((acct) => (
-                <button
-                  key={acct.username}
-                  type="button"
-                  onClick={() => {
-                    setIdentifier(acct.username);
-                    setPassword(acct.password);
-                  }}
-                  className="flex flex-col items-start rounded border border-slate-800 bg-[#090c12] px-2.5 py-2 text-left transition-colors hover:border-sky-500/40 hover:bg-slate-900"
-                >
-                  <span className="text-xs font-medium text-slate-200">{acct.role}</span>
-                  <span className="font-mono text-[10px] text-slate-400">@{acct.username}</span>
-                </button>
-              ))}
+              {DEMO_ACCOUNTS.map((acct) => {
+                const selected = identifier === acct.username;
+                return (
+                  <button
+                    key={acct.username}
+                    type="button"
+                    onClick={() => {
+                      setIdentifier(acct.username);
+                      setPassword(acct.password);
+                    }}
+                    className={`flex flex-col items-start rounded-lg border px-3 py-2 text-left transition-all ${
+                      selected
+                        ? "border-[#6C8CFF]/40 bg-[#6C8CFF]/[0.08]"
+                        : "border-white/[0.065] bg-[#090B10]/55 hover:border-white/[0.14] hover:bg-white/[0.03]"
+                    }`}
+                  >
+                    <span className="text-xs font-medium text-[#F1F3F7]">{acct.role}</span>
+                    <span className="font-mono text-[10px] text-[#626D7E]">@{acct.username}</span>
+                  </button>
+                );
+              })}
             </div>
           </Card>
         )}

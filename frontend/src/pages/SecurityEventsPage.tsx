@@ -4,12 +4,17 @@ import { apiRequest } from "../services/api";
 import type { SecurityEventsResponse } from "../types/api";
 import { formatTimestamp } from "../utils/cn";
 import {
+  AlertBanner,
+  AnimatedNumber,
   Button,
   Card,
+  EmptyState,
   Input,
   MethodBadge,
+  PageHeader,
   Select,
   SeverityBadge,
+  TableShell,
 } from "../components/ui/primitives";
 
 export function SecurityEventsPage() {
@@ -49,55 +54,52 @@ export function SecurityEventsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-lg font-semibold tracking-tight text-white">
-            Security Event Monitoring &amp; Detection
-          </h1>
-          <p className="text-xs text-slate-400">
-            Real-time audit telemetry, correlation rules, and anomaly alerts (zero secrets or tokens
-            logged).
-          </p>
-        </div>
-        <Button variant="secondary" onClick={() => void loadEvents()} disabled={loading}>
-          <RefreshCw className="h-3.5 w-3.5" />
-          Refresh Stream
-        </Button>
-      </div>
+      <PageHeader
+        title="Security Event Monitoring & Detection"
+        description="Real-time audit telemetry, correlation rules, and anomaly alerts (zero secrets or tokens logged)."
+        actions={
+          <Button variant="secondary" onClick={() => void loadEvents()} disabled={loading}>
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+            Refresh Stream
+          </Button>
+        }
+      />
 
       {error && (
-        <div className="rounded-md border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-300">
+        <AlertBanner variant="error" onDismiss={() => setError(null)}>
           {error}
-        </div>
+        </AlertBanner>
       )}
 
       {/* Aggregations & Active Detection Rules */}
       {data && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <Card className="p-4 space-y-3">
-            <div className="flex items-center justify-between text-xs text-slate-400">
+          <Card className="space-y-4 p-5">
+            <div className="flex items-center justify-between text-xs text-[#929AAA]">
               <span>Event Telemetry Summary</span>
-              <Activity className="h-4 w-4 text-sky-400" />
+              <Activity className="h-4 w-4 text-[#8CA6FF]" />
             </div>
-            <div className="flex items-baseline gap-4">
+            <div className="flex items-baseline gap-6">
               <div>
-                <div className="font-mono text-2xl font-semibold text-white">
-                  {data.aggregations.total_events}
-                </div>
-                <div className="text-[11px] text-slate-400">Total Collected Events</div>
+                <AnimatedNumber
+                  value={data.aggregations.total_events}
+                  className="font-mono text-[28px] font-semibold leading-none text-[#F1F3F7]"
+                />
+                <div className="mt-1.5 text-[11px] text-[#626D7E]">Total Collected Events</div>
               </div>
               <div>
-                <div className="font-mono text-2xl font-semibold text-rose-400">
-                  {data.aggregations.active_alerts}
-                </div>
-                <div className="text-[11px] text-slate-400">Correlation Alerts Fired</div>
+                <AnimatedNumber
+                  value={data.aggregations.active_alerts}
+                  className="font-mono text-[28px] font-semibold leading-none text-[#E56472]"
+                />
+                <div className="mt-1.5 text-[11px] text-[#626D7E]">Correlation Alerts Fired</div>
               </div>
             </div>
             <div className="flex flex-wrap gap-1.5 pt-1">
               {Object.entries(data.aggregations.by_severity).map(([sev, cnt]) => (
                 <span
                   key={sev}
-                  className="rounded border border-slate-800 bg-[#090c12] px-2 py-0.5 font-mono text-[10px] text-slate-300"
+                  className="surface-inset rounded-md px-2 py-0.5 font-mono text-[10px] text-[#D6DBE5]"
                 >
                   {sev}: {cnt}
                 </span>
@@ -105,27 +107,25 @@ export function SecurityEventsPage() {
             </div>
           </Card>
 
-          <Card className="p-4 lg:col-span-2">
-            <div className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-300">
-              <ShieldAlert className="h-3.5 w-3.5 text-amber-400" />
+          <Card className="p-5 lg:col-span-2">
+            <div className="mb-3 flex items-center gap-2 text-xs font-semibold tracking-tight text-[#F1F3F7]">
+              <ShieldAlert className="h-3.5 w-3.5 text-[#E5AD55]" />
               Active Correlation &amp; Detection Rules
             </div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {data.aggregations.detection_rules.map((r) => (
-                <div
-                  key={r.rule_id}
-                  className="rounded border border-slate-800 bg-[#090c12] p-2.5 text-xs"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-[11px] font-semibold text-sky-300">
+                <div key={r.rule_id} className="surface-inset rounded-lg p-3 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] font-semibold text-[#8CA6FF]">
                       {r.rule_id}
                     </span>
                     <SeverityBadge severity={r.alert_severity} />
                   </div>
-                  <div className="mt-1 font-medium text-slate-200">{r.name}</div>
-                  <div className="mt-0.5 text-[11px] text-slate-400">
-                    Threshold: ≥{r.threshold} <span className="font-mono">{r.trigger_event}</span>{" "}
-                    in {r.window_seconds}s
+                  <div className="mt-1.5 font-medium text-[#F1F3F7]">{r.name}</div>
+                  <div className="mt-1 text-[11px] text-[#626D7E]">
+                    Threshold: ≥{r.threshold}{" "}
+                    <span className="font-mono text-[#929AAA]">{r.trigger_event}</span> in{" "}
+                    {r.window_seconds}s
                   </div>
                 </div>
               ))}
@@ -138,7 +138,7 @@ export function SecurityEventsPage() {
       <Card className="p-3.5">
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-2 h-4 w-4 text-slate-500" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#626D7E]" />
             <Input
               className="pl-8"
               placeholder="Search description or endpoint..."
@@ -166,9 +166,9 @@ export function SecurityEventsPage() {
       </Card>
 
       {/* Events Table */}
-      <Card className="overflow-x-auto">
+      <TableShell>
         <table className="w-full text-left text-xs">
-          <thead className="border-b border-slate-800 bg-[#090c12] text-[11px] uppercase tracking-wider text-slate-400">
+          <thead className="border-b border-white/[0.07] bg-[#090B10]/60 text-[10px] font-medium uppercase tracking-[0.07em] text-[#626D7E]">
             <tr>
               <th className="px-4 py-3">Timestamp</th>
               <th className="px-4 py-3">Severity</th>
@@ -178,58 +178,74 @@ export function SecurityEventsPage() {
               <th className="px-4 py-3">Description</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/70">
-            {data?.events.map((ev) => {
-              const isSelected = selectedEventId === ev.id;
-              return (
-                <React.Fragment key={ev.id}>
-                  <tr
-                    onClick={() => setSelectedEventId(isSelected ? null : ev.id)}
-                    className="cursor-pointer hover:bg-slate-900/60"
-                  >
-                    <td className="whitespace-nowrap px-4 py-2.5 font-mono text-[11px] text-slate-400">
-                      {formatTimestamp(ev.created_at)}
-                    </td>
-                    <td className="px-4 py-2.5">
-                      <SeverityBadge severity={ev.severity} />
-                    </td>
-                    <td className="px-4 py-2.5 font-mono text-[11px] text-sky-300">
-                      {ev.event_type}
-                      {ev.detection_rule_id && (
-                        <span className="ml-1.5 rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] text-rose-300">
-                          {ev.detection_rule_id}
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-4 py-2.5">
-                      <div className="flex items-center gap-1.5">
-                        <MethodBadge method={ev.http_method} />
-                        <span className="font-mono text-[11px] text-slate-300">{ev.endpoint}</span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-2.5 font-mono text-[11px] text-slate-400">
-                      {ev.source_ip || "internal"}
-                    </td>
-                    <td className="px-4 py-2.5 text-slate-200">{ev.description}</td>
-                  </tr>
-                  {isSelected && (
-                    <tr className="bg-[#080b11]">
-                      <td colSpan={6} className="px-6 py-3">
-                        <div className="mb-1 text-[11px] font-semibold text-slate-400">
-                          Sanitized Event Metadata
-                        </div>
-                        <pre className="overflow-x-auto rounded border border-slate-800 bg-[#05070b] p-2.5 font-mono text-[11px] text-slate-300">
-                          {JSON.stringify(ev.metadata || {}, null, 2)}
-                        </pre>
+          <tbody className="divide-y divide-white/[0.055]">
+            {!loading && (!data || data.events.length === 0) ? (
+              <tr>
+                <td colSpan={6}>
+                  <EmptyState
+                    icon={<Activity className="h-4 w-4" />}
+                    title="No security events match your filter"
+                    description="Clear filters or refresh the stream to view recent API audit telemetry."
+                  />
+                </td>
+              </tr>
+            ) : (
+              data?.events.map((ev) => {
+                const isSelected = selectedEventId === ev.id;
+                return (
+                  <React.Fragment key={ev.id}>
+                    <tr
+                      onClick={() => setSelectedEventId(isSelected ? null : ev.id)}
+                      className={`cursor-pointer transition-colors ${
+                        isSelected ? "bg-white/[0.04]" : "hover:bg-white/[0.025]"
+                      }`}
+                    >
+                      <td className="whitespace-nowrap px-4 py-3 font-mono text-[11px] text-[#626D7E]">
+                        {formatTimestamp(ev.created_at)}
                       </td>
+                      <td className="whitespace-nowrap px-4 py-3">
+                        <SeverityBadge severity={ev.severity} />
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3 font-mono text-[11px] text-[#8CA6FF]">
+                        {ev.event_type}
+                        {ev.detection_rule_id && (
+                          <span className="ml-1.5 rounded border border-[#E56472]/25 bg-[#E56472]/[0.12] px-1.5 py-0.5 text-[10px] text-[#F495A0]">
+                            {ev.detection_rule_id}
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          <MethodBadge method={ev.http_method} />
+                          <span className="font-mono text-[11px] text-[#D6DBE5]">
+                            {ev.endpoint}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3 font-mono text-[11px] text-[#929AAA]">
+                        {ev.source_ip || "internal"}
+                      </td>
+                      <td className="px-4 py-3 text-[#D6DBE5]">{ev.description}</td>
                     </tr>
-                  )}
-                </React.Fragment>
-              );
-            })}
+                    {isSelected && (
+                      <tr className="bg-[#090B10]/70">
+                        <td colSpan={6} className="px-6 py-3.5">
+                          <div className="mb-1.5 text-[10px] font-medium uppercase tracking-[0.07em] text-[#626D7E]">
+                            Sanitized Event Metadata
+                          </div>
+                          <pre className="surface-inset overflow-x-auto rounded-lg p-3 font-mono text-[11px] leading-relaxed text-[#D6DBE5]">
+                            {JSON.stringify(ev.metadata || {}, null, 2)}
+                          </pre>
+                        </td>
+                      </tr>
+                    )}
+                  </React.Fragment>
+                );
+              })
+            )}
           </tbody>
         </table>
-      </Card>
+      </TableShell>
     </div>
   );
 }

@@ -4,7 +4,15 @@ import { useAuth } from "../hooks/useAuth";
 import { apiRequest } from "../services/api";
 import type { RuntimeSecuritySettings, SessionInfo, User, UserRole } from "../types/api";
 import { formatTimestamp } from "../utils/cn";
-import { Button, Card, Input, Select } from "../components/ui/primitives";
+import {
+  AlertBanner,
+  Button,
+  Card,
+  Input,
+  PageHeader,
+  Select,
+  TableShell,
+} from "../components/ui/primitives";
 
 export function SettingsPage() {
   const { user, refreshProfile } = useAuth();
@@ -186,47 +194,42 @@ export function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-lg font-semibold tracking-tight text-white">
-          Platform &amp; Identity Security Settings
-        </h1>
-        <p className="text-xs text-slate-400">
-          Manage your profile, Argon2id credentials, TOTP MFA, active sessions, Redis rate limits,
-          and isolated training fixtures.
-        </p>
-      </div>
+      <PageHeader
+        title="Platform & Identity Security Settings"
+        description="Manage your profile, Argon2id credentials, TOTP MFA, active sessions, Redis rate limits, and isolated training fixtures."
+      />
 
       {error && (
-        <div className="rounded-md border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-300">
+        <AlertBanner variant="error" onDismiss={() => setError(null)}>
           {error}
-        </div>
+        </AlertBanner>
       )}
       {notice && (
-        <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-300">
+        <AlertBanner variant="success" onDismiss={() => setNotice(null)}>
           {notice}
-        </div>
+        </AlertBanner>
       )}
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* User Profile & Password */}
-        <Card className="p-5 space-y-5">
-          <form onSubmit={(e) => void handleProfileSave(e)} className="space-y-3 text-xs">
-            <div className="flex items-center gap-2 text-sm font-semibold text-white">
-              <Lock className="h-4 w-4 text-sky-400" />
+        <Card className="space-y-5 p-5">
+          <form onSubmit={(e) => void handleProfileSave(e)} className="space-y-3.5 text-xs">
+            <div className="flex items-center gap-2 text-xs font-semibold tracking-tight text-[#F1F3F7]">
+              <Lock className="h-4 w-4 text-[#8CA6FF]" />
               Identity Profile
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-slate-400">Username</label>
+                <label className="mb-1.5 block text-[#929AAA]">Username</label>
                 <Input value={user?.username || ""} disabled />
               </div>
               <div>
-                <label className="mb-1 block text-slate-400">Assigned RBAC Role</label>
+                <label className="mb-1.5 block text-[#929AAA]">Assigned RBAC Role</label>
                 <Input value={user?.role || ""} disabled />
               </div>
             </div>
             <div>
-              <label className="mb-1 block text-slate-400">Display Name</label>
+              <label className="mb-1.5 block text-[#929AAA]">Display Name</label>
               <Input value={fullName} onChange={(e) => setFullName(e.target.value)} required />
             </div>
             <Button type="submit" variant="secondary">
@@ -236,9 +239,9 @@ export function SettingsPage() {
 
           <form
             onSubmit={(e) => void handlePasswordChange(e)}
-            className="space-y-3 border-t border-slate-800 pt-4 text-xs"
+            className="space-y-3 border-t border-white/[0.07] pt-5 text-xs"
           >
-            <div className="font-semibold text-slate-200">Rotate Account Password</div>
+            <div className="font-semibold text-[#F1F3F7]">Rotate Account Password</div>
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               <Input
                 type="password"
@@ -262,23 +265,23 @@ export function SettingsPage() {
         </Card>
 
         {/* TOTP Multi-Factor Authentication */}
-        <Card className="p-5 space-y-4 text-xs">
+        <Card className="space-y-4 p-5 text-xs">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-sm font-semibold text-white">
-              <KeyRound className="h-4 w-4 text-sky-400" />
+            <div className="flex items-center gap-2 text-xs font-semibold tracking-tight text-[#F1F3F7]">
+              <KeyRound className="h-4 w-4 text-[#8CA6FF]" />
               TOTP Multi-Factor Authentication
             </div>
             <span
-              className={`rounded px-2 py-0.5 font-mono text-[10px] font-semibold ${
+              className={`rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold ${
                 user?.mfa_enabled
-                  ? "bg-emerald-500/15 text-emerald-300"
-                  : "bg-slate-800 text-slate-400"
+                  ? "border-[#46C893]/25 bg-[#46C893]/[0.12] text-[#7BE0B5]"
+                  : "border-white/[0.08] bg-white/[0.04] text-[#929AAA]"
               }`}
             >
               {user?.mfa_enabled ? "ENABLED" : "NOT ENROLLED"}
             </span>
           </div>
-          <p className="text-slate-400">
+          <p className="leading-relaxed text-[#929AAA]">
             Protects interactive sign-in using RFC 6238 6-digit Time-Based One-Time Passwords with
             encrypted secret storage and Redis replay blocking.
           </p>
@@ -288,12 +291,12 @@ export function SettingsPage() {
               <Button onClick={() => void handleBeginMfa()}>Enroll TOTP Authenticator</Button>
             ) : (
               <form onSubmit={(e) => void handleVerifyMfa(e)} className="space-y-3">
-                <div className="rounded border border-slate-800 bg-[#090c12] p-3 space-y-1.5">
-                  <div className="text-[11px] text-slate-400">Base32 Secret Key:</div>
-                  <div className="font-mono text-xs font-semibold text-sky-300 break-all">
+                <div className="surface-inset space-y-1.5 rounded-lg p-3.5">
+                  <div className="text-[11px] text-[#929AAA]">Base32 Secret Key:</div>
+                  <div className="break-all font-mono text-xs font-semibold text-[#8CA6FF]">
                     {mfaSetup.secret}
                   </div>
-                  <div className="text-[10px] text-slate-500 break-all">
+                  <div className="break-all text-[10px] text-[#626D7E]">
                     URI: {mfaSetup.provisioning_uri}
                   </div>
                 </div>
@@ -311,7 +314,7 @@ export function SettingsPage() {
             )
           ) : (
             <form onSubmit={(e) => void handleDisableMfa(e)} className="space-y-2.5">
-              <div className="text-slate-300 font-medium">Step-Up Verification to Disable MFA</div>
+              <div className="font-medium text-[#D6DBE5]">Step-Up Verification to Disable MFA</div>
               <Input
                 type="password"
                 placeholder="Confirm account password"
@@ -339,12 +342,12 @@ export function SettingsPage() {
         <Card className="p-5">
           <form onSubmit={(e) => void handleSaveRuntimeConfig(e)} className="space-y-4 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                <Settings2 className="h-4 w-4 text-sky-400" />
+              <div className="flex items-center gap-2 text-xs font-semibold tracking-tight text-[#F1F3F7]">
+                <Settings2 className="h-4 w-4 text-[#8CA6FF]" />
                 Rate-Limiting, Lockout &amp; Security Testing Configuration
               </div>
               {!isAdmin && (
-                <span className="font-mono text-[11px] text-slate-400">
+                <span className="font-mono text-[11px] text-[#626D7E]">
                   Read-only (Administrator required to modify)
                 </span>
               )}
@@ -352,7 +355,7 @@ export function SettingsPage() {
 
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
               <div>
-                <label className="mb-1 block text-slate-400">Per-IP Rate Limit (req/min)</label>
+                <label className="mb-1.5 block text-[#929AAA]">Per-IP Rate Limit (req/min)</label>
                 <Input
                   type="number"
                   disabled={!isAdmin}
@@ -366,7 +369,7 @@ export function SettingsPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-slate-400">Per-User Rate Limit (req/min)</label>
+                <label className="mb-1.5 block text-[#929AAA]">Per-User Rate Limit (req/min)</label>
                 <Input
                   type="number"
                   disabled={!isAdmin}
@@ -380,7 +383,7 @@ export function SettingsPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-slate-400">Auth Endpoint Limit (req/min)</label>
+                <label className="mb-1.5 block text-[#929AAA]">Auth Endpoint Limit (req/min)</label>
                 <Input
                   type="number"
                   disabled={!isAdmin}
@@ -394,7 +397,7 @@ export function SettingsPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-slate-400">Failed Login Lockout Threshold</label>
+                <label className="mb-1.5 block text-[#929AAA]">Failed Login Lockout Threshold</label>
                 <Input
                   type="number"
                   disabled={!isAdmin}
@@ -408,7 +411,7 @@ export function SettingsPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-slate-400">Lockout Duration (minutes)</label>
+                <label className="mb-1.5 block text-[#929AAA]">Lockout Duration (minutes)</label>
                 <Input
                   type="number"
                   disabled={!isAdmin}
@@ -422,7 +425,7 @@ export function SettingsPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-slate-400">Scanner HTTP Timeout (sec)</label>
+                <label className="mb-1.5 block text-[#929AAA]">Scanner HTTP Timeout (sec)</label>
                 <Input
                   type="number"
                   step="0.5"
@@ -438,8 +441,8 @@ export function SettingsPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 rounded border border-slate-800 bg-[#090c12] p-3.5 md:grid-cols-3">
-              <label className="flex items-center gap-2 text-slate-200">
+            <div className="surface-inset grid grid-cols-1 gap-3 rounded-xl p-4 md:grid-cols-3">
+              <label className="flex cursor-pointer items-center gap-2 text-[#F1F3F7]">
                 <input
                   type="checkbox"
                   disabled={!isAdmin}
@@ -447,11 +450,12 @@ export function SettingsPage() {
                   onChange={(e) =>
                     setSecConfig({ ...secConfig, rate_limit_enabled: e.target.checked })
                   }
+                  className="h-3.5 w-3.5 rounded accent-[#6C8CFF]"
                 />
                 Enforce Redis Rate Limiting
               </label>
 
-              <label className="flex items-center gap-2 text-amber-300">
+              <label className="flex cursor-pointer items-center gap-2 text-[#F1C980]">
                 <input
                   type="checkbox"
                   disabled={!isAdmin}
@@ -462,11 +466,12 @@ export function SettingsPage() {
                       enable_training_fixtures: e.target.checked,
                     })
                   }
+                  className="h-3.5 w-3.5 rounded accent-[#E5AD55]"
                 />
                 Enable Isolated BOLA Training Fixture (Local Only)
               </label>
 
-              <label className="flex items-center gap-2 text-emerald-300">
+              <label className="flex cursor-pointer items-center gap-2 text-[#7BE0B5]">
                 <input
                   type="checkbox"
                   disabled={!isAdmin || !secConfig.enable_training_fixtures}
@@ -477,6 +482,7 @@ export function SettingsPage() {
                       training_bola_patched: e.target.checked,
                     })
                   }
+                  className="h-3.5 w-3.5 rounded accent-[#46C893]"
                 />
                 Enforce Ownership Patch on Training Fixture
               </label>
@@ -492,122 +498,120 @@ export function SettingsPage() {
       )}
 
       {/* Active Refresh Sessions */}
-      <Card className="p-5">
-        <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-white">
-          <Shield className="h-4 w-4 text-sky-400" />
+      <TableShell>
+        <div className="flex items-center gap-2 border-b border-white/[0.07] px-5 py-3.5 text-xs font-semibold tracking-tight text-[#F1F3F7]">
+          <Shield className="h-4 w-4 text-[#8CA6FF]" />
           Rotating Refresh Token Sessions
         </div>
-        <div className="overflow-x-auto">
+        <table className="w-full text-left text-xs">
+          <thead className="border-b border-white/[0.07] bg-[#090B10]/60 text-[10px] font-medium uppercase tracking-[0.07em] text-[#626D7E]">
+            <tr>
+              <th className="px-4 py-3">Session ID</th>
+              <th className="px-4 py-3">IP Address</th>
+              <th className="px-4 py-3">Created</th>
+              <th className="px-4 py-3">State</th>
+              <th className="px-4 py-3">Action</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-white/[0.055]">
+            {sessions.slice(0, 8).map((s) => (
+              <tr key={s.id} className="transition-colors hover:bg-white/[0.025]">
+                <td className="whitespace-nowrap px-4 py-3 font-mono text-[11px] text-[#D6DBE5]">
+                  {s.id.slice(0, 12)}…
+                </td>
+                <td className="whitespace-nowrap px-4 py-3 font-mono text-[11px] text-[#929AAA]">
+                  {s.ip_address || "127.0.0.1"}
+                </td>
+                <td className="whitespace-nowrap px-4 py-3 font-mono text-[11px] text-[#626D7E]">
+                  {formatTimestamp(s.created_at)}
+                </td>
+                <td className="whitespace-nowrap px-4 py-3">
+                  <span
+                    className={`rounded-md border px-2 py-0.5 font-mono text-[10px] font-medium ${
+                      s.is_revoked
+                        ? "border-white/[0.08] bg-white/[0.04] text-[#929AAA]"
+                        : "border-[#46C893]/25 bg-[#46C893]/[0.12] text-[#7BE0B5]"
+                    }`}
+                  >
+                    {s.is_revoked ? "REVOKED / ROTATED" : "ACTIVE"}
+                  </span>
+                </td>
+                <td className="whitespace-nowrap px-4 py-3">
+                  {!s.is_revoked && (
+                    <Button
+                      size="sm"
+                      variant="danger"
+                      onClick={() => void handleRevokeSession(s.id)}
+                    >
+                      Revoke
+                    </Button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </TableShell>
+
+      {/* Administrator RBAC User Directory */}
+      {isAdmin && (
+        <TableShell>
+          <div className="flex items-center gap-2 border-b border-white/[0.07] px-5 py-3.5 text-xs font-semibold tracking-tight text-[#F1F3F7]">
+            <Users className="h-4 w-4 text-[#8CA6FF]" />
+            RBAC User Directory (Administrator Only)
+          </div>
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-800 bg-[#090c12] text-[11px] uppercase text-slate-400">
+            <thead className="border-b border-white/[0.07] bg-[#090B10]/60 text-[10px] font-medium uppercase tracking-[0.07em] text-[#626D7E]">
               <tr>
-                <th className="px-3 py-2">Session ID</th>
-                <th className="px-3 py-2">IP Address</th>
-                <th className="px-3 py-2">Created</th>
-                <th className="px-3 py-2">State</th>
-                <th className="px-3 py-2">Action</th>
+                <th className="px-4 py-3">User</th>
+                <th className="px-4 py-3">Email</th>
+                <th className="px-4 py-3">MFA</th>
+                <th className="px-4 py-3">Role</th>
+                <th className="px-4 py-3">Account State</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70">
-              {sessions.slice(0, 8).map((s) => (
-                <tr key={s.id}>
-                  <td className="px-3 py-2 font-mono text-[11px] text-slate-300">
-                    {s.id.slice(0, 12)}…
+            <tbody className="divide-y divide-white/[0.055]">
+              {adminUsers.map((u) => (
+                <tr key={u.id} className="transition-colors hover:bg-white/[0.025]">
+                  <td className="whitespace-nowrap px-4 py-3 font-medium text-[#F1F3F7]">
+                    {u.full_name}{" "}
+                    <span className="font-mono text-[11px] text-[#626D7E]">(@{u.username})</span>
                   </td>
-                  <td className="px-3 py-2 font-mono text-[11px] text-slate-400">
-                    {s.ip_address || "127.0.0.1"}
+                  <td className="whitespace-nowrap px-4 py-3 font-mono text-[11px] text-[#D6DBE5]">
+                    {u.email}
                   </td>
-                  <td className="px-3 py-2 text-[11px] text-slate-400">
-                    {formatTimestamp(s.created_at)}
+                  <td className="whitespace-nowrap px-4 py-3 font-mono text-[11px] text-[#929AAA]">
+                    {u.mfa_enabled ? "TOTP ON" : "OFF"}
                   </td>
-                  <td className="px-3 py-2">
-                    <span
-                      className={`rounded px-2 py-0.5 font-mono text-[10px] ${
-                        s.is_revoked
-                          ? "bg-slate-800 text-slate-400"
-                          : "bg-emerald-500/15 text-emerald-300"
-                      }`}
+                  <td className="whitespace-nowrap px-4 py-3">
+                    <Select
+                      disabled={u.id === user?.id}
+                      value={u.role}
+                      onChange={(e) =>
+                        void handleRoleChange(u, e.target.value as UserRole, u.is_active)
+                      }
                     >
-                      {s.is_revoked ? "REVOKED / ROTATED" : "ACTIVE"}
-                    </span>
+                      <option value="Administrator">Administrator</option>
+                      <option value="Security Analyst">Security Analyst</option>
+                      <option value="Developer">Developer</option>
+                      <option value="Viewer">Viewer</option>
+                    </Select>
                   </td>
-                  <td className="px-3 py-2">
-                    {!s.is_revoked && (
-                      <Button
-                        size="sm"
-                        variant="danger"
-                        onClick={() => void handleRevokeSession(s.id)}
-                      >
-                        Revoke
-                      </Button>
-                    )}
+                  <td className="whitespace-nowrap px-4 py-3">
+                    <Button
+                      size="sm"
+                      variant={u.is_active ? "secondary" : "danger"}
+                      disabled={u.id === user?.id}
+                      onClick={() => void handleRoleChange(u, u.role, !u.is_active)}
+                    >
+                      {u.is_active ? "Active" : "Disabled"}
+                    </Button>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>
-      </Card>
-
-      {/* Administrator RBAC User Directory */}
-      {isAdmin && (
-        <Card className="p-5">
-          <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-white">
-            <Users className="h-4 w-4 text-sky-400" />
-            RBAC User Directory (Administrator Only)
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-800 bg-[#090c12] text-[11px] uppercase text-slate-400">
-                <tr>
-                  <th className="px-3 py-2">User</th>
-                  <th className="px-3 py-2">Email</th>
-                  <th className="px-3 py-2">MFA</th>
-                  <th className="px-3 py-2">Role</th>
-                  <th className="px-3 py-2">Account State</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/70">
-                {adminUsers.map((u) => (
-                  <tr key={u.id}>
-                    <td className="px-3 py-2 font-medium text-slate-100">
-                      {u.full_name}{" "}
-                      <span className="font-mono text-[11px] text-slate-400">(@{u.username})</span>
-                    </td>
-                    <td className="px-3 py-2 font-mono text-[11px] text-slate-300">{u.email}</td>
-                    <td className="px-3 py-2 font-mono text-[11px] text-slate-400">
-                      {u.mfa_enabled ? "TOTP ON" : "OFF"}
-                    </td>
-                    <td className="px-3 py-2">
-                      <Select
-                        disabled={u.id === user?.id}
-                        value={u.role}
-                        onChange={(e) =>
-                          void handleRoleChange(u, e.target.value as UserRole, u.is_active)
-                        }
-                      >
-                        <option value="Administrator">Administrator</option>
-                        <option value="Security Analyst">Security Analyst</option>
-                        <option value="Developer">Developer</option>
-                        <option value="Viewer">Viewer</option>
-                      </Select>
-                    </td>
-                    <td className="px-3 py-2">
-                      <Button
-                        size="sm"
-                        variant={u.is_active ? "secondary" : "danger"}
-                        disabled={u.id === user?.id}
-                        onClick={() => void handleRoleChange(u, u.role, !u.is_active)}
-                      >
-                        {u.is_active ? "Active" : "Disabled"}
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
+        </TableShell>
       )}
     </div>
   );
